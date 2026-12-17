@@ -83,7 +83,7 @@ PNG export: [`results/langgraph_workflow.png`](results/langgraph_workflow.png)
 - Shared state (`AgentState`): image path, prediction, confidence, top-k, classification status, retrieval
   query/mode/attempts, retrieved and relevant documents, evidence status, report, status, node path,
   routing decisions, warnings, errors, timing.
-- No checkpointer is used by default; `compile_app(checkpointer=InMemorySaver())` enables in-memory run state.
+- The default graph has no checkpointer; the Gradio app compiles it with a SQLite checkpointer (see the bonus section below).
 
 ```bash
 python src/main.py --image path/to/animal.jpg --save
