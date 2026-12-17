@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "num_images": 3534,
+  "accuracy": 0.9722693831352575,
+  "macro_precision": 0.9699480897483577,
+  "macro_recall": 0.9675831202196307,
+  "macro_f1": 0.9685974478895284,
+  "mean_confidence_correct": 0.9879988429241741,
+  "mean_confidence_wrong": 0.7177813193019555
+}

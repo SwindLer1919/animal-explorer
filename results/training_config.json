@@ -1,0 +1,43 @@
+{
+  "arch": "resnet18",
+  "pretrained_weights": "IMAGENET1K_V1",
+  "num_classes": 10,
+  "class_names": [
+    "Butterfly",
+    "Cat",
+    "Chicken",
+    "Cow",
+    "Dog",
+    "Elephant",
+    "Horse",
+    "Sheep",
+    "Spider",
+    "Squirrel"
+  ],
+  "image_size": 224,
+  "batch_size": 64,
+  "epochs_max": 10,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "lr_scheduler": "CosineAnnealingLR(T_max=10)",
+  "loss": "CrossEntropyLoss",
+  "early_stopping_patience": 3,
+  "model_selection_metric": "val_macro_f1",
+  "mixed_precision": true,
+  "train_augmentation": "RandomResizedCrop(224, scale=(0.7,1)), HorizontalFlip, Rotation(15), ColorJitter(0.2)",
+  "seed": 42,
+  "train_size": 16487,
+  "val_size": 3533,
+  "limit": 0,
+  "device": "cuda",
+  "best_epoch": 9,
+  "best_val_macro_f1": 0.9780334628035096,
+  "epochs_run": 10,
+  "training_time_min": 15.28,
+  "split_sizes": {
+    "train": 16487,
+    "val": 3533,
+    "test": 3534
+  }
+}

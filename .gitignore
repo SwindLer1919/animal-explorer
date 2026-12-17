@@ -1,6 +1,8 @@
 *.pyc
+.DS_Store
 .env
+.repo-transfer.tgz
 __pycache__/
 chroma_db/
-data/hf_cache/
+data/hf_cache
 models/*.pt
