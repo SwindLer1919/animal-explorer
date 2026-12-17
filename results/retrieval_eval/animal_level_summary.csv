@@ -1,0 +1,6 @@
+mode,k,precision_at_k,topic_coverage,mean_similarity
+filtered,3,1.0,0.5,0.6297
+filtered,6,1.0,1.0,0.5932
+semantic,3,1.0,0.5,0.6297
+semantic,6,1.0,1.0,0.5932
+semantic,10,0.6,1.0,0.5014

@@ -38,7 +38,20 @@ python src/classify.py path/to/image.jpg
   per-image predictions (`results/test_predictions.csv`)
 - `src/classify.py` – `classify_image(image)` → `{label, confidence, top_k}`
 
+## Task 3 – Knowledge base and vector database
+```bash
+python src/build_vector_db.py              # embeds the 60 JSONL passages into ./chroma_db (persistent)
+python src/retrieve.py --animal Elephant --k 6
+python src/retrieve.py --query "What do spiders eat?" --k 3
+python src/evaluate_retrieval.py           # top-k experiments -> results/retrieval_eval/
+```
+- Source: `knowledge_base/animal_explorer_knowledge_base.jsonl` only (PDF/TXT are the same content and are not indexed, to avoid duplicates)
+- Embeddings: `sentence-transformers/all-MiniLM-L6-v2` (384-d, normalised), cosine distance
+- Metadata per passage: `record_id`, `animal_label`, `topic`, `topic_key`, `classification`, `scope_note`, `sources`, `source_document`
+- Retrieval modes: `semantic` (no filter), `filtered` (restricted to the predicted animal), `per_topic` (one targeted question per topic)
+
 ## Acknowledgements
 - Dataset: Rapidata/Animals-10 (https://huggingface.co/datasets/Rapidata/Animals-10), GPL-2.0
 - Knowledge base: Animal Explorer Knowledge Base v1.0 (provided with the course)
+- Embedding model: sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0)
 - Pretrained model: torchvision ResNet18, ImageNet-1K weights (He et al., 2016)

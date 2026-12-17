@@ -1,0 +1,16 @@
+animal,kind,top1_animal,top1_similarity
+Butterfly,in_domain,Butterfly,0.7274
+Cat,in_domain,Cat,0.6113
+Chicken,in_domain,Chicken,0.6484
+Cow,in_domain,Cow,0.6644
+Dog,in_domain,Dog,0.5776
+Elephant,in_domain,Elephant,0.6761
+Horse,in_domain,Horse,0.6722
+Sheep,in_domain,Sheep,0.682
+Spider,in_domain,Spider,0.6804
+Squirrel,in_domain,Squirrel,0.6365
+Penguin,out_of_domain,Butterfly,0.4104
+Shark,out_of_domain,Butterfly,0.3328
+Giraffe,out_of_domain,Horse,0.3974
+Frog,out_of_domain,Butterfly,0.4045
+Octopus,out_of_domain,Butterfly,0.4023

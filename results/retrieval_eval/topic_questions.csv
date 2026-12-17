@@ -1,0 +1,61 @@
+record_id,animal,topic,query,rank_of_target,top1_record,top1_animal,top1_similarity
+KB-01-01,Butterfly,identification,What does a butterfly look like and how can it be identified?,1,KB-01-01,Butterfly,0.7068
+KB-01-02,Butterfly,habitat,Where does the butterfly live? What is its habitat and distribution?,1,KB-01-02,Butterfly,0.7225
+KB-01-03,Butterfly,diet,What does the butterfly eat? Describe its diet and feeding.,1,KB-01-03,Butterfly,0.6796
+KB-01-04,Butterfly,behavior,"How does the butterfly behave? Describe its behavior, adaptations and communication.",2,KB-01-06,Butterfly,0.6586
+KB-01-05,Butterfly,life_cycle,What is the life cycle and reproduction of the butterfly?,1,KB-01-05,Butterfly,0.6712
+KB-01-06,Butterfly,ecology,What is the ecological role of the butterfly and what are interesting facts about it?,2,KB-01-02,Butterfly,0.7084
+KB-02-01,Cat,identification,What does a cat look like and how can it be identified?,1,KB-02-01,Cat,0.6278
+KB-02-02,Cat,habitat,Where does the cat live? What is its habitat and distribution?,1,KB-02-02,Cat,0.6453
+KB-02-03,Cat,diet,What does the cat eat? Describe its diet and feeding.,1,KB-02-03,Cat,0.6777
+KB-02-04,Cat,behavior,"How does the cat behave? Describe its behavior, adaptations and communication.",1,KB-02-04,Cat,0.6706
+KB-02-05,Cat,life_cycle,What is the life cycle and reproduction of the cat?,1,KB-02-05,Cat,0.5829
+KB-02-06,Cat,ecology,What is the ecological role of the cat and what are interesting facts about it?,1,KB-02-06,Cat,0.586
+KB-03-01,Chicken,identification,What does a chicken look like and how can it be identified?,1,KB-03-01,Chicken,0.6484
+KB-03-02,Chicken,habitat,Where does the chicken live? What is its habitat and distribution?,1,KB-03-02,Chicken,0.6512
+KB-03-03,Chicken,diet,What does the chicken eat? Describe its diet and feeding.,1,KB-03-03,Chicken,0.7024
+KB-03-04,Chicken,behavior,"How does the chicken behave? Describe its behavior, adaptations and communication.",1,KB-03-04,Chicken,0.5656
+KB-03-05,Chicken,life_cycle,What is the life cycle and reproduction of the chicken?,1,KB-03-05,Chicken,0.574
+KB-03-06,Chicken,ecology,What is the ecological role of the chicken and what are interesting facts about it?,1,KB-03-06,Chicken,0.6403
+KB-04-01,Cow,identification,What does a cow look like and how can it be identified?,1,KB-04-01,Cow,0.6255
+KB-04-02,Cow,habitat,Where does the cow live? What is its habitat and distribution?,2,KB-04-04,Cow,0.582
+KB-04-03,Cow,diet,What does the cow eat? Describe its diet and feeding.,1,KB-04-03,Cow,0.6156
+KB-04-04,Cow,behavior,"How does the cow behave? Describe its behavior, adaptations and communication.",1,KB-04-04,Cow,0.7548
+KB-04-05,Cow,life_cycle,What is the life cycle and reproduction of the cow?,1,KB-04-05,Cow,0.5871
+KB-04-06,Cow,ecology,What is the ecological role of the cow and what are interesting facts about it?,1,KB-04-06,Cow,0.6966
+KB-05-01,Dog,identification,What does a dog look like and how can it be identified?,1,KB-05-01,Dog,0.613
+KB-05-02,Dog,habitat,Where does the dog live? What is its habitat and distribution?,1,KB-05-02,Dog,0.6166
+KB-05-03,Dog,diet,What does the dog eat? Describe its diet and feeding.,1,KB-05-03,Dog,0.613
+KB-05-04,Dog,behavior,"How does the dog behave? Describe its behavior, adaptations and communication.",1,KB-05-04,Dog,0.7141
+KB-05-05,Dog,life_cycle,What is the life cycle and reproduction of the dog?,1,KB-05-05,Dog,0.5513
+KB-05-06,Dog,ecology,What is the ecological role of the dog and what are interesting facts about it?,1,KB-05-06,Dog,0.5613
+KB-06-01,Elephant,identification,What does a elephant look like and how can it be identified?,1,KB-06-01,Elephant,0.6963
+KB-06-02,Elephant,habitat,Where does the elephant live? What is its habitat and distribution?,1,KB-06-02,Elephant,0.7479
+KB-06-03,Elephant,diet,What does the elephant eat? Describe its diet and feeding.,1,KB-06-03,Elephant,0.7331
+KB-06-04,Elephant,behavior,"How does the elephant behave? Describe its behavior, adaptations and communication.",1,KB-06-04,Elephant,0.6617
+KB-06-05,Elephant,life_cycle,What is the life cycle and reproduction of the elephant?,1,KB-06-05,Elephant,0.6131
+KB-06-06,Elephant,ecology,What is the ecological role of the elephant and what are interesting facts about it?,1,KB-06-06,Elephant,0.7102
+KB-07-01,Horse,identification,What does a horse look like and how can it be identified?,1,KB-07-01,Horse,0.7184
+KB-07-02,Horse,habitat,Where does the horse live? What is its habitat and distribution?,2,KB-07-01,Horse,0.6205
+KB-07-03,Horse,diet,What does the horse eat? Describe its diet and feeding.,1,KB-07-03,Horse,0.7493
+KB-07-04,Horse,behavior,"How does the horse behave? Describe its behavior, adaptations and communication.",1,KB-07-04,Horse,0.747
+KB-07-05,Horse,life_cycle,What is the life cycle and reproduction of the horse?,1,KB-07-05,Horse,0.6321
+KB-07-06,Horse,ecology,What is the ecological role of the horse and what are interesting facts about it?,1,KB-07-06,Horse,0.6591
+KB-08-01,Sheep,identification,What does a sheep look like and how can it be identified?,1,KB-08-01,Sheep,0.6716
+KB-08-02,Sheep,habitat,Where does the sheep live? What is its habitat and distribution?,1,KB-08-02,Sheep,0.6933
+KB-08-03,Sheep,diet,What does the sheep eat? Describe its diet and feeding.,1,KB-08-03,Sheep,0.7255
+KB-08-04,Sheep,behavior,"How does the sheep behave? Describe its behavior, adaptations and communication.",1,KB-08-04,Sheep,0.707
+KB-08-05,Sheep,life_cycle,What is the life cycle and reproduction of the sheep?,1,KB-08-05,Sheep,0.6065
+KB-08-06,Sheep,ecology,What is the ecological role of the sheep and what are interesting facts about it?,3,KB-08-02,Sheep,0.701
+KB-09-01,Spider,identification,What does a spider look like and how can it be identified?,1,KB-09-01,Spider,0.6556
+KB-09-02,Spider,habitat,Where does the spider live? What is its habitat and distribution?,1,KB-09-02,Spider,0.7321
+KB-09-03,Spider,diet,What does the spider eat? Describe its diet and feeding.,1,KB-09-03,Spider,0.7154
+KB-09-04,Spider,behavior,"How does the spider behave? Describe its behavior, adaptations and communication.",5,KB-09-06,Spider,0.5452
+KB-09-05,Spider,life_cycle,What is the life cycle and reproduction of the spider?,1,KB-09-05,Spider,0.5449
+KB-09-06,Spider,ecology,What is the ecological role of the spider and what are interesting facts about it?,1,KB-09-06,Spider,0.6624
+KB-10-01,Squirrel,identification,What does a squirrel look like and how can it be identified?,1,KB-10-01,Squirrel,0.6887
+KB-10-02,Squirrel,habitat,Where does the squirrel live? What is its habitat and distribution?,1,KB-10-02,Squirrel,0.7387
+KB-10-03,Squirrel,diet,What does the squirrel eat? Describe its diet and feeding.,1,KB-10-03,Squirrel,0.7216
+KB-10-04,Squirrel,behavior,"How does the squirrel behave? Describe its behavior, adaptations and communication.",1,KB-10-04,Squirrel,0.6605
+KB-10-05,Squirrel,life_cycle,What is the life cycle and reproduction of the squirrel?,1,KB-10-05,Squirrel,0.6209
+KB-10-06,Squirrel,ecology,What is the ecological role of the squirrel and what are interesting facts about it?,1,KB-10-06,Squirrel,0.6408

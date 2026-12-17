@@ -1,0 +1,61 @@
+{
+  "animal_level": [
+    {
+      "mode": "filtered",
+      "k": 3,
+      "precision_at_k": 1.0,
+      "topic_coverage": 0.5,
+      "mean_similarity": 0.6297
+    },
+    {
+      "mode": "filtered",
+      "k": 6,
+      "precision_at_k": 1.0,
+      "topic_coverage": 1.0,
+      "mean_similarity": 0.5932
+    },
+    {
+      "mode": "semantic",
+      "k": 3,
+      "precision_at_k": 1.0,
+      "topic_coverage": 0.5,
+      "mean_similarity": 0.6297
+    },
+    {
+      "mode": "semantic",
+      "k": 6,
+      "precision_at_k": 1.0,
+      "topic_coverage": 1.0,
+      "mean_similarity": 0.5932
+    },
+    {
+      "mode": "semantic",
+      "k": 10,
+      "precision_at_k": 0.6,
+      "topic_coverage": 1.0,
+      "mean_similarity": 0.5014
+    }
+  ],
+  "topic_questions": {
+    "num_queries": 60,
+    "hit_at_1": 0.9,
+    "recall_at_3": 0.9833333333333333,
+    "recall_at_5": 1.0,
+    "mrr_at_10": 0.9422222222222222,
+    "top1_correct_animal": 1.0
+  },
+  "domain_similarity": [
+    {
+      "kind": "in_domain",
+      "min": 0.5776,
+      "mean": 0.6576,
+      "max": 0.7274
+    },
+    {
+      "kind": "out_of_domain",
+      "min": 0.3328,
+      "mean": 0.3895,
+      "max": 0.4104
+    }
+  ]
+}

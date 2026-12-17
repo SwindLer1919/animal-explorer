@@ -1,0 +1,51 @@
+mode,k,animal,precision_at_k,topic_coverage,mean_similarity,wrong_animals
+semantic,3,Butterfly,1.0,0.5,0.6974666666666667,
+semantic,3,Cat,1.0,0.5,0.5842333333333333,
+semantic,3,Chicken,1.0,0.5,0.6042,
+semantic,3,Cow,1.0,0.5,0.6197333333333334,
+semantic,3,Dog,1.0,0.5,0.5515666666666666,
+semantic,3,Elephant,1.0,0.5,0.6562333333333333,
+semantic,3,Horse,1.0,0.5,0.6455666666666667,
+semantic,3,Sheep,1.0,0.5,0.6534333333333334,
+semantic,3,Spider,1.0,0.5,0.6498,
+semantic,3,Squirrel,1.0,0.5,0.6352333333333333,
+semantic,6,Butterfly,1.0,1.0,0.65115,
+semantic,6,Cat,1.0,1.0,0.5589833333333333,
+semantic,6,Chicken,1.0,1.0,0.5538166666666666,
+semantic,6,Cow,1.0,1.0,0.5720666666666666,
+semantic,6,Dog,1.0,1.0,0.5292666666666667,
+semantic,6,Elephant,1.0,1.0,0.6130333333333333,
+semantic,6,Horse,1.0,1.0,0.6146,
+semantic,6,Sheep,1.0,1.0,0.6180333333333333,
+semantic,6,Spider,1.0,1.0,0.6021666666666666,
+semantic,6,Squirrel,1.0,1.0,0.6192,
+semantic,10,Butterfly,0.6,1.0,0.53011,Spider
+semantic,10,Cat,0.6,1.0,0.47726999999999997,"Butterfly, Dog"
+semantic,10,Chicken,0.6,1.0,0.45842,Squirrel
+semantic,10,Cow,0.6,1.0,0.49898,"Elephant, Horse, Sheep"
+semantic,10,Dog,0.6,1.0,0.44333,"Cow, Horse"
+semantic,10,Elephant,0.6,1.0,0.50666,"Cow, Horse"
+semantic,10,Horse,0.6,1.0,0.51002,"Cow, Elephant"
+semantic,10,Sheep,0.6,1.0,0.55351,"Cow, Horse"
+semantic,10,Spider,0.6,1.0,0.53022,Butterfly
+semantic,10,Squirrel,0.6,1.0,0.50534,"Cat, Chicken"
+filtered,3,Butterfly,1.0,0.5,0.6974666666666667,
+filtered,3,Cat,1.0,0.5,0.5842333333333333,
+filtered,3,Chicken,1.0,0.5,0.6042,
+filtered,3,Cow,1.0,0.5,0.6197333333333334,
+filtered,3,Dog,1.0,0.5,0.5515666666666666,
+filtered,3,Elephant,1.0,0.5,0.6562333333333333,
+filtered,3,Horse,1.0,0.5,0.6455666666666667,
+filtered,3,Sheep,1.0,0.5,0.6534333333333334,
+filtered,3,Spider,1.0,0.5,0.6498,
+filtered,3,Squirrel,1.0,0.5,0.6352333333333333,
+filtered,6,Butterfly,1.0,1.0,0.65115,
+filtered,6,Cat,1.0,1.0,0.5589833333333333,
+filtered,6,Chicken,1.0,1.0,0.5538166666666666,
+filtered,6,Cow,1.0,1.0,0.5720666666666666,
+filtered,6,Dog,1.0,1.0,0.5292666666666667,
+filtered,6,Elephant,1.0,1.0,0.6130333333333333,
+filtered,6,Horse,1.0,1.0,0.6146,
+filtered,6,Sheep,1.0,1.0,0.6180333333333333,
+filtered,6,Spider,1.0,1.0,0.6021666666666666,
+filtered,6,Squirrel,1.0,1.0,0.6192,

@@ -1,6 +1,6 @@
-data/hf_cache/
-chroma_db/
+*.pyc
 .env
 __pycache__/
-*.pyc
+chroma_db/
+data/hf_cache/
 models/*.pt
