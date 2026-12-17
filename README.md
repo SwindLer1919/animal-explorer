@@ -105,3 +105,9 @@ ablation (3 Squirrel images against the collection without Squirrel passages).
 - Knowledge base: Animal Explorer Knowledge Base v1.0 (provided with the course)
 - Embedding model: sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0)
 - Pretrained model: torchvision ResNet18, ImageNet-1K weights (He et al., 2016)
+
+### LangSmith trace evidence
+Screenshots in `results/langsmith/`:
+- `trace-1-success.png`, `trace-1-retrieval.png` – confident Elephant prediction, filtered ChromaDB retrieval (k=6), grounded report
+- `trace-2-uncertain.png`, `trace-2-uncertain-check_prediction.png` – Dog image predicted as Horse with confidence 0.731 < 0.75 → uncertain report, retrieval skipped
+- `trace-3-missing-evidence.png`, `trace-3-retrieve_information*.png` – Squirrel against the collection without Squirrel passages → two retrieval attempts (filtered, then semantic fallback) → no-evidence report
