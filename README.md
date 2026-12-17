@@ -25,7 +25,7 @@ training subset (`src/data.py`). Validation is used for model selection, test on
 final evaluation.
 
 ## Task 2 – Image classification
-Recommended: run `notebooks/colab_train.ipynb` on Google Colab (T4 GPU).
+Recommended: open `notebooks/colab_train.ipynb` in Google Colab (T4 GPU) and run all cells; it clones this repo itself.
 ```bash
 python src/train.py --arch resnet18 --epochs 10 --batch-size 64 --lr 3e-4
 python src/evaluate.py --split test
