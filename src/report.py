@@ -34,9 +34,13 @@ def _strip_label(text: str, label: str) -> str:
 def _identification_block(state) -> list[str]:
     lines = ["## Animal Identification", ""]
     if state.get("prediction"):
-        lines += [f"- **Predicted animal:** {state['prediction']}",
-                  f"- **Classification confidence:** {state['confidence']:.1%} "
-                  f"(threshold {state['confidence_threshold']:.0%})"]
+        if state.get("classification_status") == "human_confirmed":
+            lines += [f"- **Animal (confirmed by a human reviewer):** {state['prediction']}",
+                      f"- **Model prediction:** {state.get('model_prediction')}"]
+        else:
+            lines.append(f"- **Predicted animal:** {state['prediction']}")
+        lines.append(f"- **Classification confidence:** {state['confidence']:.1%} "
+                     f"(threshold {state['confidence_threshold']:.0%})")
         if state.get("top_k"):
             cands = ", ".join(f"{c['label']} ({c['confidence']:.1%})" for c in state["top_k"])
             lines.append(f"- **Top candidates:** {cands}")

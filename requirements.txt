@@ -16,7 +16,8 @@ langgraph>=0.2
 langchain-core>=0.2
 langsmith>=0.1
 python-dotenv
-# Optional UI
-gradio
+# Bonus: web UI + persistent checkpoints for human-in-the-loop
+gradio>=5
+langgraph-checkpoint-sqlite
 # Optional: offline PNG export of the workflow graph (needs Graphviz: brew install graphviz)
 # pygraphviz

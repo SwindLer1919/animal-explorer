@@ -14,6 +14,18 @@ Graph (two conditional decisions, bounded fallback loop):
 The fallback loop is bounded by MAX_RETRIEVAL_ATTEMPTS, so the workflow can
 never run forever.
 
+Bonus - human-in-the-loop (build_graph(hitl=True)): the "uncertain" branch goes
+to a `human_review` node instead of straight to the report. That node pauses
+the graph with LangGraph's `interrupt()`; the state is saved by a checkpointer
+(SQLite, see make_sqlite_checkpointer) under a thread_id, and the run continues
+later with `Command(resume={"label": ...})`:
+
+    check_prediction --uncertain--> human_review
+    human_review --confirmed--> retrieve_information   (human picked a label)
+    human_review --rejected--> generate_report         (uncertain report)
+
+The default graph (hitl=False) is unchanged, so all Task 4-8 results still hold.
+
 LangSmith tracing is switched on purely through environment variables
 (LANGSMITH_TRACING / LANGSMITH_API_KEY / LANGSMITH_PROJECT, see .env.example):
 every graph run, node and the @traceable tool calls below show up as a trace.
@@ -26,11 +38,12 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 from langsmith import traceable
 from typing_extensions import TypedDict
 
 from config import (
-    CHROMA_COLLECTION, DEFAULT_CONFIDENCE_THRESHOLD, EVIDENCE_BEST_SIMILARITY,
+    CHECKPOINT_DB, CHROMA_COLLECTION, CLASS_NAMES, DEFAULT_CONFIDENCE_THRESHOLD, EVIDENCE_BEST_SIMILARITY,
     EVIDENCE_MIN_DOCS, EVIDENCE_MIN_SIMILARITY, MAX_RETRIEVAL_ATTEMPTS,
     RESULTS_DIR, RETRIEVAL_TOP_K,
 )
@@ -52,7 +65,9 @@ class AgentState(TypedDict, total=False):
     prediction: str | None
     confidence: float
     top_k: list[dict]
-    classification_status: Literal["confident", "uncertain", "error"]
+    classification_status: Literal["confident", "uncertain", "error", "human_confirmed"]
+    model_prediction: str | None        # model's own label if a human overrode it (HITL)
+    human_review: dict                  # what the human answered (HITL)
     # retrieval
     retrieval_query: str
     retrieval_mode: str
@@ -210,6 +225,40 @@ def check_evidence(state: AgentState) -> dict:
     return out
 
 
+def human_review(state: AgentState) -> dict:
+    """Bonus (HITL): pause and ask a person to confirm or correct an uncertain label.
+
+    interrupt() stops the run and hands the payload to the caller (CLI / Gradio).
+    On resume, the node runs again from the top and interrupt() returns the
+    human's answer: {"label": "<class>"} to confirm/correct, or {"label": None}
+    to reject. Everything above interrupt() must therefore be side-effect free.
+    """
+    answer = interrupt({
+        "question": "The classifier is not confident. Which animal is in the image?",
+        "prediction": state.get("prediction"),
+        "confidence": state.get("confidence"),
+        "top_k": state.get("top_k", []),
+        "options": CLASS_NAMES,
+    }) or {}
+    label = answer.get("label")
+    out = {"human_review": {"label": label, "model_prediction": state.get("prediction")},
+           "node_path": ["human_review"]}
+    if label in CLASS_NAMES:
+        verb = "confirmed" if label == state.get("prediction") else "corrected to"
+        out.update({
+            "classification_status": "human_confirmed",
+            "model_prediction": state.get("prediction"),
+            "prediction": label,
+            "decisions": [f"human_review: user {verb} '{label}' -> retrieve information"],
+            "warnings": [f"Label '{label}' was {verb.split()[0]} by a human reviewer "
+                         f"(model said '{state.get('prediction')}' at "
+                         f"{state.get('confidence', 0):.1%})."],
+        })
+    else:
+        out["decisions"] = ["human_review: user rejected the prediction -> uncertain report"]
+    return out
+
+
 def generate_report(state: AgentState) -> dict:
     return {"report": render_report(state), "report_type": report_type(state),
             "node_path": ["generate_report"]}
@@ -232,6 +281,10 @@ def route_after_prediction(state: AgentState) -> Literal["confident", "uncertain
     return state["classification_status"]
 
 
+def route_after_review(state: AgentState) -> Literal["confirmed", "rejected"]:
+    return "confirmed" if state.get("classification_status") == "human_confirmed" else "rejected"
+
+
 def route_after_evidence(state: AgentState) -> Literal["sufficient", "fallback", "insufficient"]:
     if state["evidence_status"] == "sufficient":
         return "sufficient"
@@ -243,7 +296,8 @@ def route_after_evidence(state: AgentState) -> Literal["sufficient", "fallback",
 # ---------------------------------------------------------------------------
 # Graph construction + compilation (Task 5)
 # ---------------------------------------------------------------------------
-def build_graph() -> StateGraph:
+def build_graph(hitl: bool = False) -> StateGraph:
+    """hitl=True adds the human_review step on the uncertain branch (bonus)."""
     g = StateGraph(AgentState)
     g.add_node("classify_image", classify_image)
     g.add_node("check_prediction", check_prediction)
@@ -256,8 +310,13 @@ def build_graph() -> StateGraph:
     g.add_edge("classify_image", "check_prediction")
     g.add_conditional_edges("check_prediction", route_after_prediction,
                             {"confident": "retrieve_information",
-                             "uncertain": "generate_report",
+                             "uncertain": "human_review" if hitl else "generate_report",
                              "error": "generate_report"})
+    if hitl:
+        g.add_node("human_review", human_review)
+        g.add_conditional_edges("human_review", route_after_review,
+                                {"confirmed": "retrieve_information",
+                                 "rejected": "generate_report"})
     g.add_edge("retrieve_information", "check_evidence")
     g.add_conditional_edges("check_evidence", route_after_evidence,
                             {"sufficient": "generate_report",
@@ -268,9 +327,26 @@ def build_graph() -> StateGraph:
     return g
 
 
-def compile_app(checkpointer=None):
-    """`checkpointer` is optional; pass e.g. InMemorySaver() to keep run state."""
-    return build_graph().compile(checkpointer=checkpointer)
+def compile_app(checkpointer=None, hitl: bool = False):
+    """`checkpointer` is optional for the default graph but required with hitl=True,
+    because interrupt() must save the paused state somewhere."""
+    if hitl and checkpointer is None:
+        raise ValueError("human-in-the-loop needs a checkpointer (see make_sqlite_checkpointer)")
+    return build_graph(hitl).compile(checkpointer=checkpointer)
+
+
+def make_sqlite_checkpointer(path: Path = CHECKPOINT_DB):
+    """Bonus: persist every step's state in a local SQLite file.
+
+    Each run is stored under its config["configurable"]["thread_id"], so a run
+    paused for human review survives a restart of the app and can be resumed,
+    and the full step-by-step history can be inspected with get_state_history().
+    """
+    import sqlite3
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return SqliteSaver(sqlite3.connect(str(path), check_same_thread=False))
 
 
 def initial_state(image_path: str = "", image=None, true_label=None,
@@ -288,7 +364,7 @@ def initial_state(image_path: str = "", image=None, true_label=None,
     return state
 
 
-def _draw_graphviz(graph, path: Path):
+def _draw_graphviz(graph, path: Path, hitl: bool = False):
     """Render with Graphviz, keeping one labelled arrow per conditional branch."""
     import pygraphviz as pgv
 
@@ -304,7 +380,7 @@ def _draw_graphviz(graph, path: Path):
         if not e.conditional:
             g.add_edge(e.source, e.target)
     # Conditional edges: one dashed arrow per branch label, read from the builder.
-    for source, branches in build_graph().branches.items():
+    for source, branches in build_graph(hitl).branches.items():
         for branch in branches.values():
             for label, target in branch.ends.items():
                 g.add_edge(source, target, label=f" {label}", style="dashed",
@@ -312,20 +388,21 @@ def _draw_graphviz(graph, path: Path):
     g.draw(str(path), prog="dot")
 
 
-def export_graph(app, out_dir: Path = RESULTS_DIR) -> list[Path]:
+def export_graph(app, out_dir: Path = RESULTS_DIR, name: str = "langgraph_workflow",
+                 hitl: bool = False) -> list[Path]:
     """Save the workflow diagram as Mermaid text and, if possible, PNG."""
     out_dir.mkdir(parents=True, exist_ok=True)
     graph = app.get_graph()
-    mmd = out_dir / "langgraph_workflow.mmd"
+    mmd = out_dir / f"{name}.mmd"
     mmd.write_text(graph.draw_mermaid())
     saved = [mmd]
-    png = out_dir / "langgraph_workflow.png"
+    png = out_dir / f"{name}.png"
     try:  # Mermaid rendering through the mermaid.ink web service
         png.write_bytes(graph.draw_mermaid_png())
         saved.append(png)
     except Exception:
         try:  # offline alternative: Graphviz (needs `pip install pygraphviz`)
-            _draw_graphviz(graph, png)
+            _draw_graphviz(graph, png, hitl)
             saved.append(png)
         except Exception as exc:
             print(f"PNG export skipped ({exc.__class__.__name__}); the .mmd file can be "

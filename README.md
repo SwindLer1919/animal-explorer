@@ -100,6 +100,33 @@ python src/evaluate_agent.py   # -> results/agent_eval/, results/sample_reports/
 36 held-out test images (3 random per class + 3 misclassified + 3 low-confidence) and a missing-evidence
 ablation (3 Squirrel images against the collection without Squirrel passages).
 
+## Bonus: Gradio UI, SQLite checkpointing and human-in-the-loop
+
+```bash
+pip install -r requirements.txt      # adds gradio + langgraph-checkpoint-sqlite
+python src/app.py                    # open http://127.0.0.1:7860
+```
+
+- **Web interface (`src/app.py`)**: upload a photo (or click a test-set example) and see the
+  top-3 predictions, the Markdown report and an "Agent trace" tab (workflow path, decisions,
+  warnings). The confidence threshold can be changed with a slider.
+- **Checkpointing**: every UI run is compiled with a LangGraph `SqliteSaver`
+  (`checkpoints/agent_checkpoints.sqlite`, not committed) and stored under its own `thread_id`,
+  so each step's state is saved and can be inspected with `get_state_history()`. A run that is
+  waiting for a human survives an app restart and can still be resumed.
+- **Human-in-the-loop**: `build_graph(hitl=True)` sends the *uncertain* branch to a
+  `human_review` node that pauses the graph with `interrupt()`. The UI shows the candidates;
+  **Confirm** resumes with `Command(resume={"label": ...})` and the agent retrieves facts for
+  the confirmed label (report marks it as human-confirmed and keeps the model's original
+  prediction); **Reject** resumes to the uncertain report. The default graph used for Tasks 4-8
+  (`build_graph()`) is unchanged.
+
+![HITL workflow](results/langgraph_workflow_hitl.png)
+
+| Grounded run | Paused for review | Confirmed by the user |
+|---|---|---|
+| ![](results/ui/01_grounded.png) | ![](results/ui/02_hitl_paused.png) | ![](results/ui/03_hitl_confirmed.png) |
+
 ## Acknowledgements
 - Dataset: Rapidata/Animals-10 (https://huggingface.co/datasets/Rapidata/Animals-10), GPL-2.0
 - Knowledge base: Animal Explorer Knowledge Base v1.0 (provided with the course)

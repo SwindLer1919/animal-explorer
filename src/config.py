@@ -81,3 +81,6 @@ EVIDENCE_BEST_SIMILARITY = 0.50     # best passage must reach this (in-domain >=
 EVIDENCE_MIN_DOCS = 3               # at least this many relevant passages
 MAX_RETRIEVAL_ATTEMPTS = 2          # 1 normal attempt + 1 fallback -> bounded loop
 SAMPLE_REPORTS_DIR = RESULTS_DIR / "sample_reports"
+
+# Bonus: LangGraph checkpoints (SQLite) for human-in-the-loop runs
+CHECKPOINT_DB = ROOT_DIR / "checkpoints" / "agent_checkpoints.sqlite"
