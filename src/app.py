@@ -22,16 +22,31 @@ load_dotenv()  # LangSmith tracing also works for UI runs if .env is configured
 import gradio as gr  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 
-from agent import compile_app, initial_state, load_threshold, make_sqlite_checkpointer  # noqa: E402
-from config import CLASS_NAMES, DATA_DIR  # noqa: E402
+from agent import (  # noqa: E402
+    Resources, compile_app, initial_state, load_threshold, make_sqlite_checkpointer,
+)
+from config import CHROMA_COLLECTION, CLASS_NAMES, DATA_DIR  # noqa: E402
 
 CHECKPOINTER = make_sqlite_checkpointer()
 GRAPHS = {True: compile_app(CHECKPOINTER, hitl=True),
           False: compile_app(CHECKPOINTER, hitl=False)}
 
-EXAMPLES = [DATA_DIR / "agent_eval_images" / n for n in
-            ("Elephant_13049.png", "Dog_7992.png", "Dog_12397.png", "Butterfly_1109.png")]
-EXAMPLES = [[str(p)] for p in EXAMPLES if p.exists()]
+# Load the CNN and the embedding model once at start-up, so the first click is fast.
+Resources.classifier()
+Resources.retriever(CHROMA_COLLECTION)
+
+def _examples() -> list[list[str]]:
+    """One held-out test image per class (from evaluate_agent.py), if present."""
+    folder = DATA_DIR / "agent_eval_images"
+    out = []
+    for name in CLASS_NAMES:
+        found = sorted(folder.glob(f"{name}_*.png"))
+        if found:
+            out.append([str(found[0])])
+    return out
+
+
+EXAMPLES = _examples()
 
 STATUS_TEXT = {
     "success": "✅ Grounded report: confident prediction, enough evidence in the knowledge base.",
@@ -62,6 +77,26 @@ def _trace(values: dict, thread_id: str) -> str:
     return "\n".join(lines)
 
 
+def _summary(values: dict, status: str) -> str:
+    """Short overview shown next to the prediction, without opening a tab."""
+    lines = [status, ""]
+    if values.get("prediction"):
+        lines.append(f"- **Prediction:** {values['prediction']} "
+                     f"({values.get('confidence', 0):.1%}, threshold "
+                     f"{values.get('confidence_threshold', 0):.0%})")
+    ev = values.get("evidence_details")
+    if ev:
+        lines.append(f"- **Evidence:** {values.get('evidence_status')} "
+                     f"({ev['num_relevant']} relevant passages, best similarity "
+                     f"{ev['best_similarity']:.3f}, {values.get('retrieval_attempts', 0)} attempt(s))")
+    else:
+        lines.append("- **Evidence:** not retrieved")
+    lines.append("- **Workflow path:** " + " → ".join(values.get("node_path", [])))
+    if values.get("elapsed_s") is not None and values.get("classification_status") != "human_confirmed":
+        lines.append(f"- **Time:** {values['elapsed_s']:.2f} s")
+    return "\n".join(lines)
+
+
 def _render(result, thread_id: str):
     """Turn a graph result (finished or paused) into UI updates."""
     values = result.value
@@ -78,7 +113,7 @@ def _render(result, thread_id: str):
                   f"(model said {values.get('model_prediction')}).")
     else:
         status = STATUS_TEXT.get(values.get("status"), values.get("status", ""))
-    return (_top_k(values), status, values.get("report", ""), _trace(values, thread_id),
+    return (_top_k(values), _summary(values, status), values.get("report", ""), _trace(values, thread_id),
             thread_id, gr.update(visible=False), gr.update())
 
 
@@ -115,7 +150,8 @@ def build_ui() -> gr.Blocks:
                                                           "(human-in-the-loop)")
                 run_btn = gr.Button("Analyze", variant="primary")
                 if EXAMPLES:
-                    gr.Examples(EXAMPLES, inputs=image, label="Test-set examples")
+                    gr.Examples(EXAMPLES, inputs=image, label="Test-set examples (one per class)",
+                                examples_per_page=10)
             with gr.Column(scale=1):
                 top_k = gr.Label(num_top_classes=3, label="Top-3 predictions")
                 status = gr.Markdown()
