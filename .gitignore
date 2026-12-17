@@ -4,5 +4,7 @@
 .repo-transfer.tgz
 __pycache__/
 chroma_db/
+data/agent_eval_images/
 data/hf_cache
+data/test_images/
 models/*.pt

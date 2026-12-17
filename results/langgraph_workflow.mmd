@@ -1,0 +1,26 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	classify_image(classify_image)
+	check_prediction(check_prediction)
+	retrieve_information(retrieve_information)
+	check_evidence(check_evidence)
+	generate_report(generate_report)
+	finish(finish)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> classify_image;
+	check_evidence -. &nbsp;insufficient&nbsp; .-> generate_report;
+	check_evidence -. &nbsp;fallback&nbsp; .-> retrieve_information;
+	check_prediction -. &nbsp;error&nbsp; .-> generate_report;
+	check_prediction -. &nbsp;confident&nbsp; .-> retrieve_information;
+	classify_image --> check_prediction;
+	generate_report --> finish;
+	retrieve_information --> check_evidence;
+	finish --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

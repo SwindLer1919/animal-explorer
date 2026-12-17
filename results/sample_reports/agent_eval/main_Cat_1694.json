@@ -1,0 +1,43 @@
+{
+  "image_path": "data/agent_eval_images/Cat_1694.png",
+  "true_label": "Cat",
+  "prediction": "Cat",
+  "confidence": 0.6888293027877808,
+  "top_k": [
+    {
+      "label": "Cat",
+      "confidence": 0.6888293027877808
+    },
+    {
+      "label": "Dog",
+      "confidence": 0.2938663363456726
+    },
+    {
+      "label": "Chicken",
+      "confidence": 0.007101946510374546
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "uncertain",
+  "retrieval_attempts": 0,
+  "retrieval_mode": null,
+  "evidence_status": null,
+  "evidence_details": null,
+  "report_type": "uncertain",
+  "status": "completed_uncertain",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 0.689 < 0.75 -> uncertain report, no retrieval"
+  ],
+  "warnings": [
+    "Low classification confidence (68.9%); the prediction 'Cat' is not reliable."
+  ],
+  "errors": [],
+  "elapsed_s": 0.028,
+  "collection": "animal_explorer_kb"
+}

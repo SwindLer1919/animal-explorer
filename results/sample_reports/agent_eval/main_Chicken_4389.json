@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Chicken_4389.png",
+  "true_label": "Chicken",
+  "prediction": "Chicken",
+  "confidence": 1.0,
+  "top_k": [
+    {
+      "label": "Chicken",
+      "confidence": 1.0
+    },
+    {
+      "label": "Squirrel",
+      "confidence": 2.8165015208969635e-08
+    },
+    {
+      "label": "Spider",
+      "confidence": 2.748659522211483e-09
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.6484,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Chicken' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 1.000 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.648) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.042,
+  "collection": "animal_explorer_kb"
+}

@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Spider_20751.png",
+  "true_label": "Spider",
+  "prediction": "Spider",
+  "confidence": 0.9997788071632385,
+  "top_k": [
+    {
+      "label": "Spider",
+      "confidence": 0.9997788071632385
+    },
+    {
+      "label": "Horse",
+      "confidence": 4.761280433740467e-05
+    },
+    {
+      "label": "Sheep",
+      "confidence": 3.932672552764416e-05
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.6804,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Spider' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 1.000 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.680) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.046,
+  "collection": "animal_explorer_kb"
+}

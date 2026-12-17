@@ -10,6 +10,10 @@ document without further chunking.
 Usage:
     python src/build_vector_db.py            # build (or reuse) the index
     python src/build_vector_db.py --rebuild  # delete and rebuild
+
+Ablation used to test the agent's missing-evidence branch (Task 6/8):
+    python src/build_vector_db.py --collection animal_explorer_kb_no_squirrel \
+        --exclude Squirrel
 """
 
 import argparse
@@ -56,23 +60,24 @@ def get_client():
     return chromadb.PersistentClient(path=str(CHROMA_DIR))
 
 
-def build(rebuild: bool = False):
+def build(rebuild: bool = False, name: str = CHROMA_COLLECTION, exclude=()):
     set_seed(SEED)
     client = get_client()
-    if rebuild and CHROMA_COLLECTION in [c.name for c in client.list_collections()]:
-        client.delete_collection(CHROMA_COLLECTION)
+    if rebuild and name in [c.name for c in client.list_collections()]:
+        client.delete_collection(name)
 
     # Cosine distance: 0 = same direction (very similar), 1 = unrelated.
     collection = client.get_or_create_collection(
-        CHROMA_COLLECTION,
+        name,
         configuration={"hnsw": {"space": "cosine"}},
-        metadata={"embedding_model": EMBEDDING_MODEL, "source": KB_FILE.name},
+        metadata={"embedding_model": EMBEDDING_MODEL, "source": KB_FILE.name,
+                  "excluded_animals": ",".join(exclude) or "none"},
         embedding_function=None,  # we pass our own embeddings explicitly
     )
 
-    records = load_knowledge_base()
+    records = [r for r in load_knowledge_base() if r["animal_label"] not in exclude]
     if collection.count() == len(records) and not rebuild:
-        print(f"Collection '{CHROMA_COLLECTION}' already has {collection.count()} "
+        print(f"Collection '{name}' already has {collection.count()} "
               f"documents at {CHROMA_DIR}; nothing to do (use --rebuild to force).")
         return collection
 
@@ -94,14 +99,15 @@ def build(rebuild: bool = False):
 
     manifest = {
         "built_utc": datetime.now(timezone.utc).isoformat(),
-        "collection": CHROMA_COLLECTION,
+        "collection": name,
+        "excluded_animals": list(exclude),
         "num_documents": collection.count(),
         "embedding_model": EMBEDDING_MODEL,
         "embedding_dim": len(embeddings[0]),
         "distance": "cosine",
         "source_file": KB_FILE.name,
     }
-    (CHROMA_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (CHROMA_DIR / f"manifest_{name}.json").write_text(json.dumps(manifest, indent=2))
     print(f"Stored {collection.count()} documents "
           f"(dim={manifest['embedding_dim']}) in {CHROMA_DIR}")
     return collection
@@ -111,4 +117,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rebuild", action="store_true")
-    build(parser.parse_args().rebuild)
+    parser.add_argument("--collection", default=CHROMA_COLLECTION)
+    parser.add_argument("--exclude", nargs="*", default=[],
+                        help="animal labels to leave out (ablation only)")
+    a = parser.parse_args()
+    build(a.rebuild, a.collection, tuple(a.exclude))

@@ -1,0 +1,56 @@
+{
+  "image_path": "data/agent_eval_images/Squirrel_23336.png",
+  "true_label": "Squirrel",
+  "prediction": "Squirrel",
+  "confidence": 0.9998482465744019,
+  "top_k": [
+    {
+      "label": "Squirrel",
+      "confidence": 0.9998482465744019
+    },
+    {
+      "label": "Butterfly",
+      "confidence": 6.751595356035978e-05
+    },
+    {
+      "label": "Horse",
+      "confidence": 4.1886836697813123e-05
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 2,
+  "retrieval_mode": "semantic",
+  "evidence_status": "insufficient",
+  "evidence_details": {
+    "num_retrieved": 10,
+    "num_relevant": 0,
+    "best_similarity": 0.0,
+    "topics_covered": [],
+    "rule": ">= 3 passages about 'Squirrel' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "no_evidence",
+  "status": "completed_no_evidence",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 1.000 >= 0.75 -> retrieve information",
+    "check_evidence: only 0 relevant passages -> fallback retrieval",
+    "check_evidence: only 0 relevant passages after 2 attempts -> no-evidence report"
+  ],
+  "warnings": [
+    "Fallback retrieval used (attempt 2, mode 'semantic').",
+    "Insufficient evidence in the knowledge base for 'Squirrel'."
+  ],
+  "errors": [],
+  "elapsed_s": 0.067,
+  "collection": "animal_explorer_kb_no_squirrel"
+}

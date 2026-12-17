@@ -1,0 +1,43 @@
+{
+  "image_path": "data/agent_eval_images/Butterfly_17.png",
+  "true_label": "Butterfly",
+  "prediction": "Butterfly",
+  "confidence": 0.5633294582366943,
+  "top_k": [
+    {
+      "label": "Butterfly",
+      "confidence": 0.5633294582366943
+    },
+    {
+      "label": "Spider",
+      "confidence": 0.41936713457107544
+    },
+    {
+      "label": "Cat",
+      "confidence": 0.011111592873930931
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "uncertain",
+  "retrieval_attempts": 0,
+  "retrieval_mode": null,
+  "evidence_status": null,
+  "evidence_details": null,
+  "report_type": "uncertain",
+  "status": "completed_uncertain",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 0.563 < 0.75 -> uncertain report, no retrieval"
+  ],
+  "warnings": [
+    "Low classification confidence (56.3%); the prediction 'Butterfly' is not reliable."
+  ],
+  "errors": [],
+  "elapsed_s": 0.037,
+  "collection": "animal_explorer_kb"
+}

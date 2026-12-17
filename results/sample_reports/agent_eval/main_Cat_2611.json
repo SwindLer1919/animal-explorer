@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Cat_2611.png",
+  "true_label": "Cat",
+  "prediction": "Cat",
+  "confidence": 0.9999948740005493,
+  "top_k": [
+    {
+      "label": "Cat",
+      "confidence": 0.9999948740005493
+    },
+    {
+      "label": "Dog",
+      "confidence": 2.1350153929233784e-06
+    },
+    {
+      "label": "Elephant",
+      "confidence": 1.951842932612635e-06
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.6113,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Cat' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 1.000 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.611) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.044,
+  "collection": "animal_explorer_kb"
+}

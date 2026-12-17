@@ -35,13 +35,14 @@ def build_animal_query(label: str) -> str:
 
 class AnimalRetriever:
     def __init__(self, persist_dir=CHROMA_DIR, collection=CHROMA_COLLECTION,
-                 model_name=EMBEDDING_MODEL):
+                 model_name=EMBEDDING_MODEL, model=None):
         if not (persist_dir / "chroma.sqlite3").exists():
             raise FileNotFoundError(
                 f"No ChromaDB found at {persist_dir}. Run `python src/build_vector_db.py`.")
         self.client = chromadb.PersistentClient(path=str(persist_dir))
         self.collection = self.client.get_collection(collection)
-        self.model = SentenceTransformer(model_name)
+        # An already-loaded embedding model can be shared between retrievers.
+        self.model = model or SentenceTransformer(model_name)
         self.labels = sorted({m["animal_label"] for m in
                               self.collection.get(include=["metadatas"])["metadatas"]})
 

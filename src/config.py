@@ -68,3 +68,16 @@ TOPIC_KEYS = {
     "Life cycle and reproduction": "life_cycle",
     "Ecological role and interesting facts": "ecology",
 }
+
+# ---------------------------------------------------------------------------
+# Agent (Task 4-8)
+# ---------------------------------------------------------------------------
+# Default confidence threshold; overwritten by results/confidence_threshold.json
+# when select_threshold.py has been run on the validation split.
+DEFAULT_CONFIDENCE_THRESHOLD = 0.80
+RETRIEVAL_TOP_K = 6                 # best setting from evaluate_retrieval.py
+EVIDENCE_MIN_SIMILARITY = 0.40      # a passage counts as relevant above this
+EVIDENCE_BEST_SIMILARITY = 0.50     # best passage must reach this (in-domain >= 0.58, OOD <= 0.41)
+EVIDENCE_MIN_DOCS = 3               # at least this many relevant passages
+MAX_RETRIEVAL_ATTEMPTS = 2          # 1 normal attempt + 1 fallback -> bounded loop
+SAMPLE_REPORTS_DIR = RESULTS_DIR / "sample_reports"

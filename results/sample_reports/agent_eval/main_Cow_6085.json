@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Cow_6085.png",
+  "true_label": "Cow",
+  "prediction": "Cow",
+  "confidence": 0.9999576807022095,
+  "top_k": [
+    {
+      "label": "Cow",
+      "confidence": 0.9999576807022095
+    },
+    {
+      "label": "Horse",
+      "confidence": 3.0434661312028766e-05
+    },
+    {
+      "label": "Sheep",
+      "confidence": 1.1283528692729305e-05
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.6644,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Cow' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 1.000 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.664) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.044,
+  "collection": "animal_explorer_kb"
+}

@@ -1,0 +1,9 @@
+{
+  "threshold": 0.75,
+  "selected_on": "validation split",
+  "rule": "smallest t with accepted accuracy >= 0.99",
+  "coverage": 0.9731,
+  "accepted_accuracy": 0.9916,
+  "errors_caught": 0.5972,
+  "correct_flagged": 0.015
+}

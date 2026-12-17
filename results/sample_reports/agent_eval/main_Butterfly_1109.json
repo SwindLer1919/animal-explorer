@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Butterfly_1109.png",
+  "true_label": "Butterfly",
+  "prediction": "Butterfly",
+  "confidence": 0.9997435212135315,
+  "top_k": [
+    {
+      "label": "Butterfly",
+      "confidence": 0.9997435212135315
+    },
+    {
+      "label": "Spider",
+      "confidence": 0.00024966319324448705
+    },
+    {
+      "label": "Squirrel",
+      "confidence": 2.5293807084381115e-06
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.7274,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Butterfly' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 1.000 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.727) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.099,
+  "collection": "animal_explorer_kb"
+}

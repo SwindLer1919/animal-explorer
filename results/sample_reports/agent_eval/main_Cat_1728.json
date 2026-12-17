@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Cat_1728.png",
+  "true_label": "Cat",
+  "prediction": "Cat",
+  "confidence": 0.7839542031288147,
+  "top_k": [
+    {
+      "label": "Cat",
+      "confidence": 0.7839542031288147
+    },
+    {
+      "label": "Sheep",
+      "confidence": 0.14185835421085358
+    },
+    {
+      "label": "Dog",
+      "confidence": 0.06044803187251091
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.6113,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Cat' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 0.784 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.611) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.054,
+  "collection": "animal_explorer_kb"
+}

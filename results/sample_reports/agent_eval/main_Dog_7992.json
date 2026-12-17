@@ -1,0 +1,43 @@
+{
+  "image_path": "data/agent_eval_images/Dog_7992.png",
+  "true_label": "Dog",
+  "prediction": "Horse",
+  "confidence": 0.7310306429862976,
+  "top_k": [
+    {
+      "label": "Horse",
+      "confidence": 0.7310306429862976
+    },
+    {
+      "label": "Dog",
+      "confidence": 0.26303741335868835
+    },
+    {
+      "label": "Cow",
+      "confidence": 0.003276028437539935
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "uncertain",
+  "retrieval_attempts": 0,
+  "retrieval_mode": null,
+  "evidence_status": null,
+  "evidence_details": null,
+  "report_type": "uncertain",
+  "status": "completed_uncertain",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 0.731 < 0.75 -> uncertain report, no retrieval"
+  ],
+  "warnings": [
+    "Low classification confidence (73.1%); the prediction 'Horse' is not reliable."
+  ],
+  "errors": [],
+  "elapsed_s": 0.035,
+  "collection": "animal_explorer_kb"
+}

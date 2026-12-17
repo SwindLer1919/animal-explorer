@@ -1,0 +1,26 @@
+{
+  "threshold": 0.75,
+  "num_runs": 39,
+  "num_images_main": 36,
+  "classes_covered": 10,
+  "classification_accuracy": 0.9167,
+  "accuracy_random_30": 1.0,
+  "flagged_uncertain": 6,
+  "wrong_predictions": 3,
+  "wrong_predictions_flagged_uncertain": 2,
+  "wrong_but_confident": 1,
+  "grounded_reports": 30,
+  "retrieval_precision_true_label_confident_correct": 1.0,
+  "retrieval_precision_true_label_confident_wrong": 0.0,
+  "mean_report_completeness_grounded": 1.0,
+  "transitions_as_expected": "39/39",
+  "ablation_no_evidence_reports": "3/3",
+  "time_s_mean": 0.049,
+  "time_s_median": 0.047,
+  "time_s_max": 0.099,
+  "time_s_mean_by_type": {
+    "grounded": 0.05,
+    "no_evidence": 0.072,
+    "uncertain": 0.033
+  }
+}

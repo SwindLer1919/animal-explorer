@@ -1,0 +1,43 @@
+{
+  "image_path": "data/agent_eval_images/Squirrel_23301.png",
+  "true_label": "Squirrel",
+  "prediction": "Chicken",
+  "confidence": 0.6689244508743286,
+  "top_k": [
+    {
+      "label": "Chicken",
+      "confidence": 0.6689244508743286
+    },
+    {
+      "label": "Squirrel",
+      "confidence": 0.3210146725177765
+    },
+    {
+      "label": "Spider",
+      "confidence": 0.005937556736171246
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "uncertain",
+  "retrieval_attempts": 0,
+  "retrieval_mode": null,
+  "evidence_status": null,
+  "evidence_details": null,
+  "report_type": "uncertain",
+  "status": "completed_uncertain",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 0.669 < 0.75 -> uncertain report, no retrieval"
+  ],
+  "warnings": [
+    "Low classification confidence (66.9%); the prediction 'Chicken' is not reliable."
+  ],
+  "errors": [],
+  "elapsed_s": 0.041,
+  "collection": "animal_explorer_kb"
+}

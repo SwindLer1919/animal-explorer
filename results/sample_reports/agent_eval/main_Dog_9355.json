@@ -1,0 +1,57 @@
+{
+  "image_path": "data/agent_eval_images/Dog_9355.png",
+  "true_label": "Dog",
+  "prediction": "Dog",
+  "confidence": 0.9992192983627319,
+  "top_k": [
+    {
+      "label": "Dog",
+      "confidence": 0.9992192983627319
+    },
+    {
+      "label": "Squirrel",
+      "confidence": 0.0003041510353796184
+    },
+    {
+      "label": "Spider",
+      "confidence": 0.0002858150110114366
+    }
+  ],
+  "confidence_threshold": 0.75,
+  "classification_status": "confident",
+  "retrieval_attempts": 1,
+  "retrieval_mode": "filtered",
+  "evidence_status": "sufficient",
+  "evidence_details": {
+    "num_retrieved": 6,
+    "num_relevant": 6,
+    "best_similarity": 0.5776,
+    "topics_covered": [
+      "behavior",
+      "diet",
+      "ecology",
+      "habitat",
+      "identification",
+      "life_cycle"
+    ],
+    "rule": ">= 3 passages about 'Dog' with similarity >= 0.4 and best >= 0.5"
+  },
+  "report_type": "grounded",
+  "status": "success",
+  "node_path": [
+    "classify_image",
+    "check_prediction",
+    "retrieve_information",
+    "check_evidence",
+    "generate_report",
+    "finish"
+  ],
+  "decisions": [
+    "check_prediction: confidence 0.999 >= 0.75 -> retrieve information",
+    "check_evidence: 6 relevant passages (best 0.578) -> grounded report"
+  ],
+  "warnings": [],
+  "errors": [],
+  "elapsed_s": 0.048,
+  "collection": "animal_explorer_kb"
+}

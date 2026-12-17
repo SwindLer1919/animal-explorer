@@ -18,3 +18,5 @@ langsmith>=0.1
 python-dotenv
 # Optional UI
 gradio
+# Optional: offline PNG export of the workflow graph (needs Graphviz: brew install graphviz)
+# pygraphviz

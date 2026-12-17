@@ -50,6 +50,56 @@ python src/evaluate_retrieval.py           # top-k experiments -> results/retrie
 - Metadata per passage: `record_id`, `animal_label`, `topic`, `topic_key`, `classification`, `scope_note`, `sources`, `source_document`
 - Retrieval modes: `semantic` (no filter), `filtered` (restricted to the predicted animal), `per_topic` (one targeted question per topic)
 
+## Task 4/5 – LangGraph agent
+`src/agent.py` builds a `StateGraph` with the six required nodes and compiles it (`app = build_graph().compile()`).
+
+![workflow](results/langgraph_workflow.png)
+
+| Node | Responsibility |
+|---|---|
+| `classify_image` | ResNet18 prediction + softmax confidence (errors are caught and recorded) |
+| `check_prediction` | **Decision 1:** confidence ≥ threshold → retrieve; otherwise uncertain report (or error report) |
+| `retrieve_information` | Attempt 1: ChromaDB query filtered by the predicted animal (k=6). Attempt 2 (fallback): unfiltered semantic search (k=10) |
+| `check_evidence` | **Decision 2:** ≥3 passages about the predicted animal with similarity ≥0.40 and best ≥0.50 → grounded report; else fallback once, then no-evidence report |
+| `generate_report` | Template report (Task 7) |
+| `finish` | Final status + execution time |
+
+- The loop between `check_evidence` and `retrieve_information` is bounded by `MAX_RETRIEVAL_ATTEMPTS = 2`.
+- Confidence threshold **0.75** was chosen on the **validation** split (`src/select_threshold.py`,
+  smallest threshold whose accepted predictions are ≥99% accurate; see `results/threshold_sweep_val.png`).
+- Shared state (`AgentState`): image path, prediction, confidence, top-k, classification status, retrieval
+  query/mode/attempts, retrieved and relevant documents, evidence status, report, status, node path,
+  routing decisions, warnings, errors, timing.
+- No checkpointer is used by default; `compile_app(checkpointer=InMemorySaver())` enables in-memory run state.
+
+```bash
+python src/main.py --image path/to/animal.jpg --save
+python src/main.py --export-graph            # results/langgraph_workflow.mmd (+ .png)
+```
+
+## Task 6 – LangSmith tracing
+1. Create a free account at https://smith.langchain.com and an API key.
+2. `cp .env.example .env` and fill in `LANGSMITH_API_KEY` (the key is never stored in the code).
+3. Build the second ChromaDB collection used for the missing-evidence example:
+   `python src/build_vector_db.py --collection animal_explorer_kb_no_squirrel --exclude Squirrel`
+4. `python src/trace_examples.py` → runs `trace-1-success`, `trace-2-uncertain`, `trace-2b-wrong-confident`,
+   `trace-3-missing-evidence`, `trace-4-error` in the LangSmith project.
+
+Every graph run, node, routing decision (`decisions` field), the `vision_classifier` tool call and the
+`chromadb_retrieval` retriever call appear in the trace.
+
+## Task 7 – Report generation
+`src/report.py` fills a Markdown template only with sentences copied from retrieved passages, each tagged with
+its record id (e.g. `[KB-06-03]`), so the report contains no unsupported claims. Variants: grounded, uncertain,
+no-evidence, error. Examples: `results/sample_reports/01_…06_*.md`.
+
+## Task 8 – End-to-end evaluation
+```bash
+python src/evaluate_agent.py   # -> results/agent_eval/, results/sample_reports/agent_eval/
+```
+36 held-out test images (3 random per class + 3 misclassified + 3 low-confidence) and a missing-evidence
+ablation (3 Squirrel images against the collection without Squirrel passages).
+
 ## Acknowledgements
 - Dataset: Rapidata/Animals-10 (https://huggingface.co/datasets/Rapidata/Animals-10), GPL-2.0
 - Knowledge base: Animal Explorer Knowledge Base v1.0 (provided with the course)
