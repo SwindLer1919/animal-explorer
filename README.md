@@ -53,7 +53,20 @@ python src/evaluate_retrieval.py           # top-k experiments -> results/retrie
 ## Task 4/5 – LangGraph agent
 `src/agent.py` builds a `StateGraph` with the six required nodes and compiles it (`app = build_graph().compile()`).
 
-![workflow](results/langgraph_workflow.png)
+```mermaid
+flowchart TD
+    S([start]) --> C[classify_image]
+    C --> P{check_prediction}
+    P -- confident --> R[retrieve_information]
+    P -- "uncertain / error" --> G[generate_report]
+    R --> E{check_evidence}
+    E -- sufficient --> G
+    E -- "fallback (attempt 2)" --> R
+    E -- insufficient --> G
+    G --> F[finish] --> X([end])
+```
+
+PNG export: [`results/langgraph_workflow.png`](results/langgraph_workflow.png)
 
 | Node | Responsibility |
 |---|---|
@@ -121,11 +134,32 @@ python src/app.py                    # open http://127.0.0.1:7860
   prediction); **Reject** resumes to the uncertain report. The default graph used for Tasks 4-8
   (`build_graph()`) is unchanged.
 
-![HITL workflow](results/langgraph_workflow_hitl.png)
+```mermaid
+flowchart TD
+    S([start]) --> C[classify_image]
+    C --> P{check_prediction}
+    P -- confident --> R[retrieve_information]
+    P -- uncertain --> H[/"human_review (interrupt)"/]
+    P -- error --> G[generate_report]
+    H -- "confirmed label" --> R
+    H -- rejected --> G
+    R --> E{check_evidence}
+    E -- sufficient --> G
+    E -- "fallback (attempt 2)" --> R
+    E -- insufficient --> G
+    G --> F[finish] --> X([end])
+```
 
-| Grounded run | Paused for review | Confirmed by the user |
-|---|---|---|
-| ![](results/ui/01_grounded.png) | ![](results/ui/02_hitl_paused.png) | ![](results/ui/03_hitl_confirmed.png) |
+PNG export: [`results/langgraph_workflow_hitl.png`](results/langgraph_workflow_hitl.png)
+
+<p>
+  <img src="results/ui/01_grounded.png" width="49%" alt="Grounded run">
+  <img src="results/ui/02_hitl_paused.png" width="49%" alt="Paused for human review">
+</p>
+
+*Left: confident prediction with a grounded report. Right: the model is unsure (Horse 73%), the
+graph is paused and asks the user. The full report after confirming "Dog" is in
+[`results/ui/03_hitl_confirmed.png`](results/ui/03_hitl_confirmed.png).*
 
 ## Acknowledgements
 - Dataset: Rapidata/Animals-10 (https://huggingface.co/datasets/Rapidata/Animals-10), GPL-2.0
