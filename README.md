@@ -1,6 +1,12 @@
 # Animal Explorer – Vision Classification, RAG and LangGraph Agents
 
-CSE 3123 homework. (README will be completed as the tasks progress.)
+CSE 3123 Mathematical Methods in Artificial Intelligence – homework by Nazmi Emir Özer (230316070).
+
+- **Technical report:** [`report.pdf`](report.pdf)
+- **Trained model:** `models/best_model.pt` is included (ResNet18, 45 MB), so the agent and the UI run
+  without retraining. To reproduce it, run Tasks 1–2 below (or `notebooks/colab_train.ipynb` on Colab).
+- **Quick start:** `pip install -r requirements.txt`, `python src/build_vector_db.py`, then
+  `python src/main.py --image <photo>` or `python src/app.py` for the web UI.
 
 ## Setup
 ```bash
