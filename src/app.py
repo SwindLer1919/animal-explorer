@@ -36,14 +36,20 @@ Resources.classifier()
 Resources.retriever(CHROMA_COLLECTION)
 
 def _examples() -> list[list[str]]:
-    """One held-out test image per class (from evaluate_agent.py), if present."""
-    folder = DATA_DIR / "agent_eval_images"
-    out = []
-    for name in CLASS_NAMES:
-        found = sorted(folder.glob(f"{name}_*.png"))
-        if found:
-            out.append([str(found[0])])
-    return out
+    """One held-out test image per class for the example gallery.
+
+    Uses data/test_images/ (written by `python src/main.py --export-test-images N`);
+    if a class is missing there, one test image per class is exported first.
+    """
+    folder = DATA_DIR / "test_images"
+    have = lambda name: sorted(folder.glob(f"{name}_*.png"))  # noqa: E731
+    if not all(have(n) for n in CLASS_NAMES):
+        try:
+            from main import export_test_images
+            export_test_images(1)
+        except Exception as exc:  # dataset not available -> no gallery
+            print(f"Example images skipped ({exc.__class__.__name__}: {exc})")
+    return [[str(have(n)[0])] for n in CLASS_NAMES if have(n)]
 
 
 EXAMPLES = _examples()
