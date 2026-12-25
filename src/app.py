@@ -58,7 +58,7 @@ STATUS_TEXT = {
     "success": "✅ Grounded report: confident prediction, enough evidence in the knowledge base.",
     "completed_uncertain": "⚠️ Uncertain: confidence below the threshold, no facts reported.",
     "completed_no_evidence": "⚠️ No evidence: the knowledge base had too little about this animal.",
-    "failed": "❌ Classification failed (see the report).",
+    "failed": "❌ The run failed (see the errors in the report).",
 }
 
 
@@ -86,7 +86,13 @@ def _trace(values: dict, thread_id: str) -> str:
 def _summary(values: dict, status: str) -> str:
     """Short overview shown next to the prediction, without opening a tab."""
     lines = [status, ""]
-    if values.get("prediction"):
+    if values.get("classification_status") == "human_confirmed":
+        # The confidence belongs to the model's own label, not to the human's.
+        lines += [f"- **Animal (confirmed by you):** {values['prediction']}",
+                  f"- **Model prediction:** {values.get('model_prediction')} "
+                  f"({values.get('confidence', 0):.1%}, threshold "
+                  f"{values.get('confidence_threshold', 0):.0%})"]
+    elif values.get("prediction"):
         lines.append(f"- **Prediction:** {values['prediction']} "
                      f"({values.get('confidence', 0):.1%}, threshold "
                      f"{values.get('confidence_threshold', 0):.0%})")
@@ -98,7 +104,7 @@ def _summary(values: dict, status: str) -> str:
     else:
         lines.append("- **Evidence:** not retrieved")
     lines.append("- **Workflow path:** " + " → ".join(values.get("node_path", [])))
-    if values.get("elapsed_s") is not None and values.get("classification_status") != "human_confirmed":
+    if values.get("elapsed_s") is not None:
         lines.append(f"- **Time:** {values['elapsed_s']:.2f} s")
     return "\n".join(lines)
 

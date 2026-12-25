@@ -8,7 +8,7 @@ import argparse
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from config import MODELS_DIR
 from data import build_transforms
@@ -36,6 +36,8 @@ class AnimalClassifier:
         """
         if not isinstance(image, Image.Image):
             image = Image.open(image)
+        # Phones store portrait photos sideways plus an EXIF rotation tag; apply it.
+        image = ImageOps.exif_transpose(image)
         x = self.transform(image.convert("RGB")).unsqueeze(0).to(self.device)
         probs = torch.softmax(self.model(x), dim=1)[0].cpu()
         top_p, top_i = probs.topk(top_k)

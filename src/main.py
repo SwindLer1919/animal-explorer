@@ -13,6 +13,7 @@ automatically. Never put the key in the source code.
 import argparse
 import json
 import re
+import sys
 
 from dotenv import load_dotenv
 
@@ -86,8 +87,12 @@ def main():
         for d in result["decisions"]:
             print("Decision:", d)
         print(f"Status: {result['status']} ({result['elapsed_s']} s)")
+        for e in result["errors"]:
+            print("ERROR:", e, file=sys.stderr)
         if a.save:
             print("Saved", save_report(result, f"report_{a.image.rsplit('/', 1)[-1]}"))
+        if result["status"] == "failed":
+            sys.exit(1)
     if not (a.image or a.export_graph or a.export_test_images):
         p.print_help()
 

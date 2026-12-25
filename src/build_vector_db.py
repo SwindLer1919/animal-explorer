@@ -67,16 +67,19 @@ def build(rebuild: bool = False, name: str = CHROMA_COLLECTION, exclude=()):
         client.delete_collection(name)
 
     # Cosine distance: 0 = same direction (very similar), 1 = unrelated.
+    metadata = {"embedding_model": EMBEDDING_MODEL, "source": KB_FILE.name,
+                "excluded_animals": ",".join(exclude) or "none"}
     collection = client.get_or_create_collection(
         name,
         configuration={"hnsw": {"space": "cosine"}},
-        metadata={"embedding_model": EMBEDDING_MODEL, "source": KB_FILE.name,
-                  "excluded_animals": ",".join(exclude) or "none"},
+        metadata=metadata,
         embedding_function=None,  # we pass our own embeddings explicitly
     )
 
     records = [r for r in load_knowledge_base() if r["animal_label"] not in exclude]
-    if collection.count() == len(records) and not rebuild:
+    stored = collection.get(include=["documents"])
+    wanted = {r["record_id"]: r["text"] for r in records}
+    if dict(zip(stored["ids"], stored["documents"])) == wanted and not rebuild:
         print(f"Collection '{name}' already has {collection.count()} "
               f"documents at {CHROMA_DIR}; nothing to do (use --rebuild to force).")
         return collection
@@ -90,6 +93,10 @@ def build(rebuild: bool = False, name: str = CHROMA_COLLECTION, exclude=()):
     embeddings = model.encode(texts, normalize_embeddings=True,
                               show_progress_bar=False).tolist()
 
+    stale = [i for i in stored["ids"] if i not in wanted]
+    if stale:  # e.g. the collection was built before with a different --exclude
+        collection.delete(ids=stale)
+    collection.modify(metadata=metadata)
     collection.upsert(
         ids=[r["record_id"] for r in records],
         documents=texts,

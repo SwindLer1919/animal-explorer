@@ -4,13 +4,13 @@ Every factual sentence in the report is copied from a retrieved knowledge-base
 passage and tagged with its record id, so the report cannot contain claims
 that are not supported by the evidence.
 
-Three report variants:
+Main report variants:
 * grounded     confident prediction + sufficient evidence
 * uncertain    confidence below the threshold -> no facts are presented as
                reliable, the top candidates are listed instead
 * no_evidence  confident prediction but the KB did not return enough
                relevant passages
-(plus an error variant if classification failed)
+(plus error variants if classification or the knowledge-base search failed)
 """
 
 from datetime import datetime
@@ -109,6 +109,8 @@ def report_type(state) -> str:
         return "error"
     if state.get("classification_status") == "uncertain":
         return "uncertain"
+    if state.get("evidence_status") == "error":
+        return "retrieval_error"
     if state.get("evidence_status") != "sufficient":
         return "no_evidence"
     return "grounded"
@@ -127,6 +129,11 @@ def generate_report(state) -> str:
                   f"({state['confidence_threshold']:.0%}). The animal could not be identified "
                   f"reliably, so no animal facts are presented. Please verify the image "
                   f"or provide a clearer photo.", ""]
+        lines += _identification_block(state)
+    elif kind == "retrieval_error":
+        lines += [f"> **Retrieval failed.** The image was classified as "
+                  f"**{state['prediction']}**, but the knowledge base could not be searched. "
+                  f"This is a technical problem, not missing knowledge; see the errors below.", ""]
         lines += _identification_block(state)
     elif kind == "no_evidence":
         lines += [f"> **Insufficient evidence.** The image was classified as "

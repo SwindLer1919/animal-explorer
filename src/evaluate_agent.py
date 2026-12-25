@@ -18,6 +18,7 @@ Usage:
 """
 
 import json
+import os
 import re
 
 import numpy as np
@@ -72,6 +73,14 @@ def materialise(sel: pd.DataFrame) -> pd.DataFrame:
     return sel.assign(image_path=paths)
 
 
+def check_runs(df: pd.DataFrame) -> None:
+    """Stop before overwriting saved results if any run failed technically."""
+    failed = df[df["status"] == "failed"]
+    if len(failed):
+        raise SystemExit(f"{len(failed)} of {len(df)} runs failed, so the evaluation files were not "
+                         f"updated. First error: {failed.iloc[0]['errors']}")
+
+
 def expected_path(conf, threshold, evidence_available: bool) -> list[str]:
     if conf < threshold:
         return ["classify_image", "check_prediction", "generate_report", "finish"]
@@ -103,8 +112,7 @@ def evaluate_run(row, scenario, collection, threshold):
                               and res.get("prediction") == ABLATED_ANIMAL)
     exp = expected_path(res["confidence"], threshold, evidence_available)
     name = re.sub(r"[^A-Za-z0-9_]+", "_", f"{scenario}_{row.true}_{row.dataset_index}")
-    save_report(res, f"agent_eval/{name}")
-    return {
+    return res, {
         "scenario": scenario, "group": row.group, "dataset_index": row.dataset_index,
         "image_path": row.image_path, "true": row.true, "pred": res["prediction"],
         "confidence": round(res["confidence"], 4),
@@ -121,7 +129,7 @@ def evaluate_run(row, scenario, collection, threshold):
         "report_completeness": completeness(res),
         "path": " > ".join(res["node_path"]),
         "path_as_expected": res["node_path"] == exp,
-        "elapsed_s": res["elapsed_s"],
+        "elapsed_s": res["elapsed_s"], "errors": "; ".join(res["errors"]),
         "report_file": f"results/sample_reports/agent_eval/{name}.md",
     }
 
@@ -158,6 +166,7 @@ def summarise(df: pd.DataFrame) -> dict:
 
 
 def main():
+    os.chdir(DATA_DIR.parent)  # image paths are relative to the project root
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (SAMPLE_REPORTS_DIR / "agent_eval").mkdir(parents=True, exist_ok=True)
     threshold = load_threshold()
@@ -166,11 +175,15 @@ def main():
     # Warm-up run so model loading time is not counted in the first measurement.
     run(sel.iloc[0].image_path, threshold, CHROMA_COLLECTION, tags=["warmup"])
 
-    rows = [evaluate_run(r, "main", CHROMA_COLLECTION, threshold) for r in sel.itertuples()]
+    runs = [evaluate_run(r, "main", CHROMA_COLLECTION, threshold) for r in sel.itertuples()]
     abl = sel[(sel["true"] == ABLATED_ANIMAL) & (sel["group"] == "random")]
-    rows += [evaluate_run(r, "ablation", ABLATION_COLLECTION, threshold) for r in abl.itertuples()]
+    runs += [evaluate_run(r, "ablation", ABLATION_COLLECTION, threshold) for r in abl.itertuples()]
 
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame([row for _, row in runs])
+    check_runs(df)
+    df = df.drop(columns="errors")
+    for res, row in runs:
+        save_report(res, f"agent_eval/{row['report_file'].rsplit('/', 1)[-1][:-3]}")
     df.to_csv(OUT_DIR / "agent_eval_runs.csv", index=False)
     summary = {"threshold": threshold, **summarise(df)}
     (OUT_DIR / "agent_eval_summary.json").write_text(json.dumps(summary, indent=2))

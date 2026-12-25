@@ -72,9 +72,10 @@ class AgentState(TypedDict, total=False):
     retrieval_query: str
     retrieval_mode: str
     retrieval_attempts: int
+    retrieval_failed: bool              # the last search raised an exception
     retrieved_docs: list[dict]
     relevant_docs: list[dict]
-    evidence_status: Literal["sufficient", "insufficient"]
+    evidence_status: Literal["sufficient", "insufficient", "error"]
     evidence_details: dict
     # output
     report: str
@@ -157,10 +158,10 @@ def check_prediction(state: AgentState) -> dict:
         status, msg = "error", "no prediction available -> error report"
     elif state["confidence"] >= t:
         status, msg = "confident", (f"confidence {state['confidence']:.3f} >= {t:.2f} "
-                                    f"-> retrieve information")
+                                    "-> retrieve information")
     else:
         status, msg = "uncertain", (f"confidence {state['confidence']:.3f} < {t:.2f} "
-                                    f"-> uncertain report, no retrieval")
+                                    "-> treated as uncertain")
     out = {"classification_status": status, "decisions": [f"check_prediction: {msg}"],
            "node_path": ["check_prediction"]}
     if status == "uncertain":
@@ -189,8 +190,10 @@ def retrieve_information(state: AgentState) -> dict:
            "node_path": ["retrieve_information"]}
     try:
         out["retrieved_docs"] = run_retrieval(label, k, mode, state["collection"])
+        out["retrieval_failed"] = False
     except Exception as exc:
         out["retrieved_docs"] = []
+        out["retrieval_failed"] = True
         out["errors"] = [f"retrieval attempt {attempt} failed: {exc}"]
     if attempt > 1:
         out["warnings"] = [f"Fallback retrieval used (attempt {attempt}, mode '{mode}')."]
@@ -211,17 +214,25 @@ def check_evidence(state: AgentState) -> dict:
                "rule": f">= {EVIDENCE_MIN_DOCS} passages about '{label}' with similarity "
                        f">= {EVIDENCE_MIN_SIMILARITY} and best >= {EVIDENCE_BEST_SIMILARITY}"}
     attempts = state.get("retrieval_attempts", 0)
+    # "error" = the search itself broke (e.g. no index), "insufficient" = nothing relevant found
+    failed = state.get("retrieval_failed", False)
+    status = "sufficient" if ok else "error" if failed else "insufficient"
     if ok:
         msg = f"{len(relevant)} relevant passages (best {best:.3f}) -> grounded report"
+    elif failed and attempts >= MAX_RETRIEVAL_ATTEMPTS:
+        msg = f"search failed after {attempts} attempts -> retrieval-error report"
+    elif failed:
+        msg = "search failed -> fallback retrieval"
     elif attempts < MAX_RETRIEVAL_ATTEMPTS:
         msg = f"only {len(relevant)} relevant passages -> fallback retrieval"
     else:
         msg = f"only {len(relevant)} relevant passages after {attempts} attempts -> no-evidence report"
-    out = {"relevant_docs": relevant, "evidence_status": "sufficient" if ok else "insufficient",
+    out = {"relevant_docs": relevant, "evidence_status": status,
            "evidence_details": details, "decisions": [f"check_evidence: {msg}"],
            "node_path": ["check_evidence"]}
     if not ok and attempts >= MAX_RETRIEVAL_ATTEMPTS:
-        out["warnings"] = [f"Insufficient evidence in the knowledge base for '{label}'."]
+        out["warnings"] = ["The knowledge base could not be searched (see errors)." if failed else
+                           f"Insufficient evidence in the knowledge base for '{label}'."]
     return out
 
 
@@ -267,8 +278,12 @@ def generate_report(state: AgentState) -> dict:
 def finish(state: AgentState) -> dict:
     kind = state.get("report_type")
     status = {"grounded": "success", "uncertain": "completed_uncertain",
-              "no_evidence": "completed_no_evidence", "error": "failed"}.get(kind, "unknown")
-    elapsed = time.perf_counter() - state["start_time"] if state.get("start_time") else None
+              "no_evidence": "completed_no_evidence", "retrieval_error": "failed",
+              "error": "failed"}.get(kind, "unknown")
+    # A human-reviewed run includes the time the person took to answer (and may
+    # even finish in another process), so no execution time is reported for it.
+    timed = state.get("start_time") and not state.get("human_review")
+    elapsed = time.perf_counter() - state["start_time"] if timed else None
     return {"status": status, "elapsed_s": round(elapsed, 3) if elapsed else None,
             "node_path": ["finish"]}
 
