@@ -42,7 +42,18 @@ python src/classify.py path/to/image.jpg
   **validation macro-F1** → `models/best_model.pt`, `results/training_curves.png`, `results/training_config.json`
 - `src/evaluate.py` – test accuracy, macro precision/recall/F1, per-class report, confusion matrices,
   per-image predictions (`results/test_predictions.csv`)
-- `src/classify.py` – `classify_image(image)` → `{label, confidence, top_k}`
+- `src/classify.py` – `classify_image(image)` → `{label, confidence, top_k}`; applies the EXIF rotation tag, so
+  portrait phone photos are read upright
+
+Training, validation and test performance (best epoch, 9 of 10; loss curves in `results/training_curves.png`):
+
+| Split | Loss | Accuracy | Macro-F1 |
+|---|---|---|---|
+| Train (with augmentation) | 0.008 | 0.998 | 0.998 |
+| Validation | 0.075 | 0.980 | 0.978 |
+| Test | – | 0.972 | 0.969 |
+
+The gap between train and validation shows mild overfitting; `report.pdf` (section 2) discusses it.
 
 ## Task 3 – Knowledge base and vector database
 ```bash
@@ -79,7 +90,7 @@ PNG export: [`results/langgraph_workflow.png`](results/langgraph_workflow.png)
 | `classify_image` | ResNet18 prediction + softmax confidence (errors are caught and recorded) |
 | `check_prediction` | **Decision 1:** confidence ≥ threshold → retrieve; otherwise uncertain report (or error report) |
 | `retrieve_information` | Attempt 1: ChromaDB query filtered by the predicted animal (k=6). Attempt 2 (fallback): unfiltered semantic search (k=10) |
-| `check_evidence` | **Decision 2:** ≥3 passages about the predicted animal with similarity ≥0.40 and best ≥0.50 → grounded report; else fallback once, then no-evidence report |
+| `check_evidence` | **Decision 2:** ≥3 passages about the predicted animal with similarity ≥0.40 and best ≥0.50 → grounded report; else fallback once, then no-evidence report (or a retrieval-error report if the search itself failed) |
 | `generate_report` | Template report (Task 7) |
 | `finish` | Final status + execution time |
 
@@ -110,7 +121,7 @@ Every graph run, node, routing decision (`decisions` field), the `vision_classif
 ## Task 7 – Report generation
 `src/report.py` fills a Markdown template only with sentences copied from retrieved passages, each tagged with
 its record id (e.g. `[KB-06-03]`), so the report contains no unsupported claims. Variants: grounded, uncertain,
-no-evidence, error. Examples: `results/sample_reports/01_…06_*.md`.
+no-evidence, retrieval error, classification error. Examples: `results/sample_reports/01_…06_*.md`.
 
 ## Task 8 – End-to-end evaluation
 ```bash
